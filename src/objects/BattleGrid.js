@@ -74,8 +74,22 @@ export default class BattleGrid {
         heroes.forEach((heroData) => {
             let pos;
 
+            if (
+                heroData.teamPosition &&
+                Number.isInteger(heroData.teamPosition.row) &&
+                Number.isInteger(heroData.teamPosition.col) &&
+                heroData.teamPosition.row >= 0 &&
+                heroData.teamPosition.row < this.rows &&
+                heroData.teamPosition.col >= 0 &&
+                heroData.teamPosition.col < this.cols
+            ) {
+                pos = {
+                    row: heroData.teamPosition.row,
+                    col: heroData.teamPosition.col
+                };
+            }
             // Mace đứng hàng 3, cột 5
-            if (heroData.role === "tank") {
+            else if (heroData.role === "tank") {
                 pos = {
                     row: 1,
                     col: 4

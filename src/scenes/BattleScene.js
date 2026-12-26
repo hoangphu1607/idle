@@ -17,6 +17,14 @@ export default class BattleScene extends BaseScene {
         this.difficulty = data.difficulty || "normal";
         this.mapId = data.mapId || "jungle";
         this.mapName = data.mapName || this.mapId;
+        if (data.heroes?.length) {
+            SaveManager.deployHeroes(this.mapId, {
+                mapName: this.mapName,
+                content: this.content,
+                difficulty: this.difficulty,
+                heroes: this.heroes
+            });
+        }
         this.stages = STAGES_BY_MAP[this.mapId] || STAGES_BY_MAP.jungle;
         this.stageQueue = [];
         this.lastStage = null;
@@ -812,8 +820,12 @@ export default class BattleScene extends BaseScene {
             if (pointer && pointer.event) {
                 pointer.event.stopPropagation();
             }
-            // Chuyển Scene thông qua this.scene.start
-            this.scene.start("MenuScene");
+            // Keep BattleScene running behind the main menu for AFK combat.
+            if (!this.scene.isActive("MenuScene")) {
+                this.scene.launch("MenuScene");
+            } else {
+                this.scene.bringToTop("MenuScene");
+            }
         });
 
         backBtn.add([btnBg, backIcon]);

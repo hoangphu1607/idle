@@ -27,6 +27,8 @@ export default class SaveManager {
 
             heroes: {},
 
+            idleDeployments: {},
+
             inventory: [],
 
             settings: {
@@ -130,23 +132,28 @@ export default class SaveManager {
         });
     }
 
-    static unlockHero(heroId, cost) {
+    static getHeroUnlockCost(heroId) {
+        return Number(heroId) === 1 ? 100 : 500;
+    }
+
+    static unlockHero(heroId) {
         const saveData = this.load();
         const heroKey = String(heroId);
+        const unlockCost = this.getHeroUnlockCost(heroId);
 
         saveData.heroes ||= {};
         saveData.heroes[heroKey] ||= {};
 
-        if (Number(heroId) === 1 || saveData.heroes[heroKey].unlocked === true) {
+        if (saveData.heroes[heroKey].unlocked === true) {
             return { success: true, alreadyUnlocked: true, gold: Number(saveData.player.gold || 0) };
         }
 
         const gold = Number(saveData.player.gold || 0);
-        if (gold < cost) {
+        if (gold < unlockCost) {
             return { success: false, reason: "insufficient-gold", gold };
         }
 
-        saveData.player.gold = gold - cost;
+        saveData.player.gold = gold - unlockCost;
         saveData.heroes[heroKey].unlocked = true;
 
         if (!this.save(saveData)) {
@@ -154,6 +161,87 @@ export default class SaveManager {
         }
 
         return { success: true, gold: saveData.player.gold };
+    }
+
+    static deployHeroes(mapId, deployment) {
+        if (!mapId || !deployment) return false;
+        const heroes = (deployment.heroes || []).filter((hero) =>
+            hero && hero.id !== undefined && hero.id !== null
+        );
+        if (heroes.length === 0) return false;
+
+        const saveData = this.load();
+        saveData.idleDeployments ||= {};
+        saveData.idleDeployments[String(mapId)] = {
+            mapId: String(mapId),
+            mapName: deployment.mapName || String(mapId),
+            content: deployment.content,
+            difficulty: deployment.difficulty || "normal",
+            active: true,
+            heroes: heroes.map((hero) => ({
+                ...hero,
+                teamPosition: hero.teamPosition
+                    ? { ...hero.teamPosition }
+                    : null
+            })),
+            deployedAt: Date.now()
+        };
+
+        return this.save(saveData);
+    }
+
+    static getDeployment(mapId) {
+        if (!mapId) return null;
+        const saveData = this.load();
+        const deployment = saveData.idleDeployments?.[String(mapId)];
+        if (
+            !deployment ||
+            deployment.active !== true ||
+            deployment.mapId !== String(mapId) ||
+            !Array.isArray(deployment.heroes) ||
+            deployment.heroes.length === 0 ||
+            deployment.heroes.some((hero) =>
+                !hero || hero.id === undefined || hero.id === null
+            )
+        ) {
+            return null;
+        }
+        return JSON.parse(JSON.stringify(deployment));
+    }
+
+    static clearDeployment(mapId) {
+        if (!mapId) return false;
+
+        const saveData = this.load();
+        if (!saveData.idleDeployments?.[String(mapId)]) return true;
+
+        delete saveData.idleDeployments[String(mapId)];
+        return this.save(saveData);
+    }
+
+    static getActiveDeployedHeroIds() {
+        const saveData = this.load();
+        const deployments = saveData.idleDeployments || {};
+        const heroIds = new Set();
+
+        Object.entries(deployments).forEach(([mapId, deployment]) => {
+            if (
+                !deployment ||
+                deployment.active !== true ||
+                deployment.mapId !== mapId ||
+                !Array.isArray(deployment.heroes)
+            ) {
+                return;
+            }
+
+            deployment.heroes.forEach((hero) => {
+                if (hero?.id !== undefined && hero?.id !== null) {
+                    heroIds.add(String(hero.id));
+                }
+            });
+        });
+
+        return heroIds;
     }
 
     /**
@@ -280,6 +368,9 @@ export default class SaveManager {
 
         if (!saveData.version) {
             saveData.version = 1;
+        }
+        if (!saveData.idleDeployments || typeof saveData.idleDeployments !== "object") {
+            saveData.idleDeployments = {};
         }
 
         // Sau này:

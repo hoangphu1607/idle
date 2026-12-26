@@ -36,8 +36,8 @@ export default class MenuScene extends BaseScene  {
             icon: "sword",
             text: "Play",
             onClick: () => {
-                //console.log("Play");
                 this.scene.start("MapScene");
+                this.scene.bringToTop("MapScene");
             }
         });
 

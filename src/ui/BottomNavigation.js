@@ -103,7 +103,8 @@ export default class BottomNavigation {
                 this.scene.scene.start("InventoryScene");
                 break;
             case "battle":
-                //console.log("Mở Battle");
+                this.scene.scene.start("MapScene");
+                this.scene.scene.bringToTop("MapScene");
                 break;
         }
     }

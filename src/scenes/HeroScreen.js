@@ -8,7 +8,6 @@ export default class HeroScreen {
 
         this.scene = scene;
         this.heroCards = [];
-        this.unlockCost = 500;
 
         this.container = scene.add.container(0, 0);
 
@@ -87,6 +86,7 @@ export default class HeroScreen {
 
     showUnlockConfirmation(hero) {
         this.unlockDialog?.destroy(true);
+        const unlockCost = SaveManager.getHeroUnlockCost(hero.id);
 
         const { width, height } = this.scene.scale;
         const centerX = width / 2;
@@ -109,7 +109,7 @@ export default class HeroScreen {
             fontSize: "24px", color: "#ffffff", fontStyle: "bold"
         }).setOrigin(0.5);
 
-        const costText = this.scene.add.text(centerX, centerY - 20, `Chi phí: ${this.unlockCost} gold`, {
+        const costText = this.scene.add.text(centerX, centerY - 20, `Chi phí: ${unlockCost} gold`, {
             fontSize: "20px", color: "#ffd700"
         }).setOrigin(0.5);
 
@@ -135,7 +135,7 @@ export default class HeroScreen {
         };
 
         confirmButton.on("pointerdown", () => {
-            const result = SaveManager.unlockHero(hero.id, this.unlockCost);
+            const result = SaveManager.unlockHero(hero.id);
 
             if (!result.success) {
                 statusText.setText(result.reason === "insufficient-gold"

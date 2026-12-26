@@ -2,6 +2,7 @@ import Phaser from "phaser";
 import BaseScene from "./base/BaseScene";
 import MapCard from "../objects/MapCard";
 import HeroSelectPopup from "../ui/HeroSelectPopup";
+import SaveManager from "../managers/SaveManager";
 
 export default class MapScene extends BaseScene {
 
@@ -13,6 +14,7 @@ export default class MapScene extends BaseScene {
 
         const width = this.scale.width;
         const height = this.scale.height;
+        this.scene.bringToTop("MapScene");
 
         // Background tạm
         this.add.image(0, 0, "bg")
@@ -90,10 +92,29 @@ export default class MapScene extends BaseScene {
                 subtitle: map.tier,
                 bg: map.bg,
                 onClick: () => {
+                    const deployment = SaveManager.getDeployment(map.id);
+                    if (deployment?.heroes?.length) {
+                        const activeBattle = this.scene.get("BattleScene");
+                        if (
+                            this.scene.isActive("BattleScene") &&
+                            activeBattle?.mapId === map.id
+                        ) {
+                            this.scene.bringToTop("BattleScene");
+                        } else if (this.scene.isSleeping("BattleScene")) {
+                            this.scene.wake("BattleScene", {
+                                ...deployment,
+                                resume: true
+                            });
+                        } else {
+                            this.scene.start("BattleScene", {
+                                ...deployment,
+                                resume: true
+                            });
+                        }
+                        return;
+                    }
 
-                    //console.log(map.title);
                     this.heroSelectPopup.show(map.content, map.id, map.title);
-
 
                 }
             });
