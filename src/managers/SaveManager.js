@@ -25,7 +25,11 @@ export default class SaveManager {
                 wave: 1
             },
 
-            heroes: {},
+            heroes: {
+                1: {
+                    unlocked: true
+                }
+            },
 
             idleDeployments: {},
 
@@ -123,7 +127,11 @@ export default class SaveManager {
 
             return {
                 ...hero, // skills, stats, role... luôn lấy từ heroes.js
-                unlocked: Number(hero.id) === 1 || savedHero.unlocked === true,
+                unlocked: (
+                    Number(hero.id) === 1 ||
+                    String(hero.name).toLowerCase() === "mace" ||
+                    savedHero.unlocked === true
+                ),
                 level: savedHero.level ?? hero.level ?? 1,
                 experience: savedHero.experience ?? hero.experience ?? 0,
                 equipment: savedHero.equipment ?? {},
@@ -132,17 +140,35 @@ export default class SaveManager {
         });
     }
 
-    static getHeroUnlockCost(heroId) {
-        return Number(heroId) === 1 ? 100 : 500;
+    static getHeroUnlockCost(newHeroCount) {
+        const count = Math.max(1, Number(newHeroCount) || 1);
+        return count === 1 ? 100 : 500;
+    }
+
+    static getNextNewHeroCount() {
+        const saveData = this.load();
+        const unlockedNonDefaultHeroes = Object.entries(saveData.heroes || {}).filter(
+            ([heroId, hero]) =>
+                Number(heroId) !== 1 &&
+                hero?.unlocked === true
+        ).length;
+
+        return unlockedNonDefaultHeroes + 1;
     }
 
     static unlockHero(heroId) {
         const saveData = this.load();
         const heroKey = String(heroId);
-        const unlockCost = this.getHeroUnlockCost(heroId);
+        const unlockCost = this.getHeroUnlockCost(this.getNextNewHeroCount());
 
         saveData.heroes ||= {};
         saveData.heroes[heroKey] ||= {};
+
+        if (Number(heroId) === 1) {
+            saveData.heroes[heroKey].unlocked = true;
+            this.save(saveData);
+            return { success: true, alreadyUnlocked: true, gold: Number(saveData.player.gold || 0) };
+        }
 
         if (saveData.heroes[heroKey].unlocked === true) {
             return { success: true, alreadyUnlocked: true, gold: Number(saveData.player.gold || 0) };
@@ -372,6 +398,9 @@ export default class SaveManager {
         if (!saveData.idleDeployments || typeof saveData.idleDeployments !== "object") {
             saveData.idleDeployments = {};
         }
+        saveData.heroes ||= {};
+        saveData.heroes["1"] ||= {};
+        saveData.heroes["1"].unlocked = true;
 
         // Sau này:
         //

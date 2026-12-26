@@ -86,7 +86,9 @@ export default class HeroScreen {
 
     showUnlockConfirmation(hero) {
         this.unlockDialog?.destroy(true);
-        const unlockCost = SaveManager.getHeroUnlockCost(hero.id);
+        const unlockCost = SaveManager.getHeroUnlockCost(
+            SaveManager.getNextNewHeroCount()
+        );
 
         const { width, height } = this.scene.scale;
         const centerX = width / 2;
@@ -145,7 +147,7 @@ export default class HeroScreen {
                 return;
             }
 
-            this.scene.events.emit("updateCoin", result.gold);
+            this.scene.game.events.emit("updateCoin", result.gold);
             closeDialog();
             this.refreshHeroList();
         });

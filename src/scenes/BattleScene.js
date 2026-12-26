@@ -33,6 +33,8 @@ export default class BattleScene extends BaseScene {
         this.isTransitioning = false;
         this.damageTotals = new Map();
         this.victoryShown = false;
+        this.mapExited = false;
+        this.partyWipeHandled = false;
     }
     create() {
         this.heroDetailPopup = new HeroDetailPopup(this);
@@ -280,6 +282,9 @@ export default class BattleScene extends BaseScene {
     }
 
     startBattle() {
+        if (this.mapExited) {
+            return;
+        }
         this.startGridAutoAttack(this.enemyGrid);
         this.startGridAutoAttack(this.playerGrid);
     }
@@ -298,6 +303,46 @@ export default class BattleScene extends BaseScene {
                 }
             });
         });
+    }
+
+    stopGridAutoAttack(grid) {
+        if (!grid?.grid) {
+            return;
+        }
+
+        grid.grid.forEach((row) => {
+            row.forEach((unit) => {
+                if (!unit) {
+                    return;
+                }
+
+                Object.values(unit.skillTimers || {}).forEach(({ initialTimer, loopTimer }) => {
+                    initialTimer?.remove?.(false);
+                    loopTimer?.remove?.(false);
+                });
+
+                unit.maceSecondSkillInitialTimer?.remove?.(false);
+                unit.maceSecondSkillTimer?.remove?.(false);
+                unit.skillTimers = {};
+                unit.attackTimer = null;
+                unit.initialAttackTimer = null;
+                unit.maceSecondSkillInitialTimer = null;
+                unit.maceSecondSkillTimer = null;
+            });
+        });
+    }
+
+    exitMap() {
+        this.mapExited = true;
+        this.stopGridAutoAttack(this.enemyGrid);
+        this.stopGridAutoAttack(this.playerGrid);
+        SaveManager.clearDeployment(this.mapId);
+
+        if (this.scene.isActive("MenuScene")) {
+            this.scene.stop("MenuScene");
+        }
+        this.scene.stop("BattleScene");
+        this.scene.start("MapScene");
     }
 
     startAutoAttack(unit) {
@@ -509,6 +554,7 @@ export default class BattleScene extends BaseScene {
         });
 
         SaveManager.save(saveData);
+        this.game.events.emit("updateCoin", saveData.player.gold);
 
         this.getAllUnits(this.playerGrid).forEach((hero) => {
             hero.view?.refresh();
@@ -556,6 +602,31 @@ export default class BattleScene extends BaseScene {
         ) {
             this.advanceWave();
         }
+
+        if (
+            unit.team === "player" &&
+            !this.partyWipeHandled &&
+            this.getAllUnits(this.playerGrid).length === 0
+        ) {
+            this.handlePartyWipe();
+        }
+    }
+
+    handlePartyWipe() {
+        this.partyWipeHandled = true;
+        this.stopGridAutoAttack(this.enemyGrid);
+        this.stopGridAutoAttack(this.playerGrid);
+        SaveManager.clearDeployment(this.mapId);
+        this.game.events.emit("deploymentChanged");
+
+        if (this.scene.isActive("MenuScene")) {
+            this.scene.stop("MenuScene");
+        }
+        if (this.scene.isActive("MapScene")) {
+            this.scene.stop("MapScene");
+        }
+        this.scene.stop("BattleScene");
+        this.scene.start("MapScene");
     }
 
     advanceWave() {
@@ -831,9 +902,40 @@ export default class BattleScene extends BaseScene {
         backBtn.add([btnBg, backIcon]);
         backBtn.setDepth(100);
 
+        const exitMapBtn = this.add.container(45, 118);
+        const exitMapBtnBg = this.add.circle(0, 0, 24, 0x1b2838, 0.9)
+            .setStrokeStyle(2, 0x8aa4bf, 1)
+            .setInteractive({ useHandCursor: true });
+        const exitMapIcon = this.add.text(0, 0, "X", {
+            fontSize: "18px",
+            color: "#ffffff",
+            fontStyle: "bold"
+        }).setOrigin(0.5);
+
+        exitMapBtnBg.on("pointerover", () => {
+            exitMapBtnBg.setFillStyle(0x45272b);
+            exitMapBtnBg.setStrokeStyle(2, 0xd59696, 1);
+        });
+
+        exitMapBtnBg.on("pointerout", () => {
+            exitMapBtnBg.setFillStyle(0x1b2838);
+            exitMapBtnBg.setStrokeStyle(2, 0x8aa4bf, 1);
+        });
+
+        exitMapBtnBg.on("pointerup", (pointer) => {
+            if (pointer && pointer.event) {
+                pointer.event.stopPropagation();
+            }
+            this.exitMap();
+        });
+
+        exitMapBtn.add([exitMapBtnBg, exitMapIcon]);
+        exitMapBtn.setDepth(100);
+
         // Nếu có container quản lý chung thì thêm vào, tránh lỗi nếu chưa khởi tạo
         if (this.container) {
             this.container.add(backBtn);
+            this.container.add(exitMapBtn);
         }
     }
 

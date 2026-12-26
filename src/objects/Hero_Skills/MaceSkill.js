@@ -65,7 +65,7 @@ export default class MaceSkill extends Skill {
                 if (target.dead) {
                     return;
                 }
-                const baseDamage = 100;
+                const baseDamage = 40;
                 const damage = baseDamage + caster.attack_physical ;
 
                 // Truyền caster để Monster biết ai đã tấn công mình

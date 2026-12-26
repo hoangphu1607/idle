@@ -8,10 +8,11 @@ export default class MapScene extends BaseScene {
 
     constructor() {
         super("MapScene");
+        this.fightingBadges = [];
+        this.mapCardsMeta = [];
     }
 
     create() {
-
         const width = this.scale.width;
         const height = this.scale.height;
         this.scene.bringToTop("MapScene");
@@ -33,7 +34,6 @@ export default class MapScene extends BaseScene {
 
         // Bottom Menu
         this.createBackground();
-
         this.createBottomNavigation("battle");
 
         const maps = [
@@ -80,13 +80,19 @@ export default class MapScene extends BaseScene {
         ];
 
         this.heroSelectPopup = new HeroSelectPopup(this);
-        maps.forEach((map, index) => {
+        this.mapCardsMeta = [];
 
-            const card = new MapCard(this, {
-                x: 40,
-                y: 200 + index * 165,
-                width: this.scale.width - 80,
-                height: 150,
+        maps.forEach((map, index) => {
+            const cardX = 40;
+            const cardY = 200 + index * 165;
+            const cardWidth = this.scale.width - 80;
+            const cardHeight = 150;
+
+            new MapCard(this, {
+                x: cardX,
+                y: cardY,
+                width: cardWidth,
+                height: cardHeight,
                 icon: map.icon,
                 title: map.title,
                 subtitle: map.tier,
@@ -115,24 +121,125 @@ export default class MapScene extends BaseScene {
                     }
 
                     this.heroSelectPopup.show(map.content, map.id, map.title);
-
                 }
             });
 
+            // Lưu vị trí từng card để gắn danh sách nhân vật đang đánh
+            this.mapCardsMeta.push({
+                id: map.id,
+                x: cardX,
+                y: cardY,
+                width: cardWidth,
+                height: cardHeight
+            });
         });
 
         this.createBackButton();
+
+        // Hiển thị nhân vật đang chiến đấu ở góc dưới bên trái của từng map
+        this.renderFightingBadges();
+
+        // Tự động cập nhật lại khi quay lại MapScene bằng wake / resume
+        this.events.on("wake", this.renderFightingBadges, this);
+        this.events.on("resume", this.renderFightingBadges, this);
+        this.game.events.on("deploymentChanged", this.renderFightingBadges, this);
+        this.events.once("shutdown", () => {
+            this.events.off("wake", this.renderFightingBadges, this);
+            this.events.off("resume", this.renderFightingBadges, this);
+            this.game.events.off("deploymentChanged", this.renderFightingBadges, this);
+            this.clearFightingBadges();
+        });
     }
+
+    clearFightingBadges() {
+        this.fightingBadges.forEach((badge) => badge.destroy());
+        this.fightingBadges = [];
+    }
+
+    renderFightingBadges() {
+        this.clearFightingBadges();
+
+        const saveData = SaveManager.load();
+        const deployments = saveData.idleDeployments || {};
+
+        this.mapCardsMeta.forEach((card) => {
+            const deployment = deployments[card.id];
+            if (
+                !deployment ||
+                deployment.active !== true ||
+                (deployment.mapId && deployment.mapId !== card.id) ||
+                !Array.isArray(deployment.heroes) ||
+                deployment.heroes.length === 0
+            ) {
+                return;
+            }
+
+            // Lọc trùng nhân vật trong map này
+            const heroesMap = new Map();
+            deployment.heroes.forEach((hero) => {
+                if (!hero || hero.id === undefined || hero.id === null) return;
+                heroesMap.set(String(hero.id), {
+                    name: hero.name || `Hero ${hero.id}`,
+                    avatar: hero.avatar
+                });
+            });
+
+            const heroesList = [...heroesMap.values()];
+            if (heroesList.length === 0) return;
+
+            const slotSize = 34;
+            const slotGap = 6;
+            const padX = 8;
+            const padY = 6;
+            const badgeWidth = padX * 2 + heroesList.length * slotSize + (heroesList.length - 1) * slotGap;
+            const badgeHeight = slotSize + padY * 2;
+
+            // Góc dưới bên trái của MapCard
+            const badgeX = card.x + 12;
+            const badgeY = card.y + card.height - badgeHeight - 10;
+
+            const container = this.add.container(badgeX, badgeY).setDepth(50);
+
+            const bg = this.add.rectangle(
+                0,
+                0,
+                badgeWidth,
+                badgeHeight,
+                0x101820,
+                0.88
+            ).setOrigin(0).setStrokeStyle(1.5, 0xf5d98b, 1);
+
+            container.add(bg);
+
+            heroesList.forEach((hero, idx) => {
+                const hx = padX + slotSize / 2 + idx * (slotSize + slotGap);
+                const hy = badgeHeight / 2;
+
+                if (hero.avatar && this.textures.exists(hero.avatar)) {
+                    container.add(this.add.image(hx, hy, hero.avatar).setDisplaySize(slotSize, slotSize));
+                } else {
+                    const circle = this.add.circle(hx, hy, slotSize / 2, 0x2a3e57, 1)
+                        .setStrokeStyle(1, 0x8aa4bf, 1);
+                    const letter = this.add.text(hx, hy, hero.name.slice(0, 1).toUpperCase(), {
+                        fontSize: "14px",
+                        color: "#ffffff",
+                        fontStyle: "bold"
+                    }).setOrigin(0.5);
+                    container.add([circle, letter]);
+                }
+            });
+
+            this.fightingBadges.push(container);
+        });
+    }
+
     createBackButton() {
-        // Sử dụng trực tiếp this.add thay vì this.scene.add
         const backBtn = this.add.container(45, 70);
 
-        // Nền nút hình tròn
         const btnBg = this.add.circle(0, 0, 24, 0x1b2838, 0.9)
             .setStrokeStyle(2, 0x8aa4bf, 1)
             .setInteractive({ useHandCursor: true });
 
-        // Biểu tượng quay lại (truy cập texture manager qua this.textures)
         const backIcon = this.textures.exists("back")
             ? this.add.image(0, 0, "back").setDisplaySize(28, 28)
             : this.add.text(0, 0, "‹", {
@@ -155,17 +262,14 @@ export default class MapScene extends BaseScene {
             if (pointer && pointer.event) {
                 pointer.event.stopPropagation();
             }
-            // Chuyển Scene thông qua this.scene.start
             this.scene.start("MenuScene");
         });
 
         backBtn.add([btnBg, backIcon]);
         backBtn.setDepth(100);
 
-        // Nếu có container quản lý chung thì thêm vào, tránh lỗi nếu chưa khởi tạo
         if (this.container) {
             this.container.add(backBtn);
         }
     }
-
 }

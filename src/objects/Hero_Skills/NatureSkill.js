@@ -206,7 +206,7 @@ export default class NatureSkill extends Skill {
                 // =================================================
                 // Lượng HP hồi
                 // =================================================
-                const baseHeal = 10; // Mỗi stack hồi 10 HP
+                const baseHeal = 8; // Mỗi stack hồi 8 HP
                 const healAmount = effect.count * baseHeal;
 
                 // Chỉ heal nếu đang thiếu HP

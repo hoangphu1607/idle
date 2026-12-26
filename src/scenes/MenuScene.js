@@ -76,9 +76,9 @@ export default class MenuScene extends BaseScene  {
         const updateCoinText = (newCoinValue) => {
             coinText.setText(newCoinValue.toString());
         };
-        this.events.on("updateCoin", updateCoinText);
+        this.game.events.on("updateCoin", updateCoinText);
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-            this.events.off("updateCoin", updateCoinText);
+            this.game.events.off("updateCoin", updateCoinText);
         });
 
         this.menuContainer.add(btnPlay.container);
