@@ -195,6 +195,11 @@ export default class SaveManager {
             hero && hero.id !== undefined && hero.id !== null
         );
         if (heroes.length === 0) return false;
+        const allowedDifficulties = ["easy", "normal", "hard", "hell"];
+        const requestedDifficulty = String(deployment.difficulty || "normal").toLowerCase();
+        const difficulty = allowedDifficulties.includes(requestedDifficulty)
+            ? requestedDifficulty
+            : "normal";
 
         const saveData = this.load();
         saveData.idleDeployments ||= {};
@@ -202,7 +207,7 @@ export default class SaveManager {
             mapId: String(mapId),
             mapName: deployment.mapName || String(mapId),
             content: deployment.content,
-            difficulty: deployment.difficulty || "normal",
+            difficulty,
             active: true,
             heroes: heroes.map((hero) => ({
                 ...hero,

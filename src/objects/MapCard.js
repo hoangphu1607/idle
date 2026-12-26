@@ -11,7 +11,7 @@ export default class MapCard {
         title,
         subtitle,
         bg,
-        difficulty = "normal",
+        difficulty = "easy",
         onDifficultyChange = null,
         onClick = null
     }) {
@@ -61,7 +61,6 @@ export default class MapCard {
             .setOrigin(0)
             .setTileScale(scale, scale);
 
-
         // =========================
         // Title
         // =========================
@@ -76,7 +75,6 @@ export default class MapCard {
             }
         ).setOrigin(1, 0);
 
-
         // =========================
         // Subtitle
         // =========================
@@ -89,7 +87,6 @@ export default class MapCard {
         //         color: "#555555"
         //     }
         // );
-
 
         // =========================
         // Difficulty label
@@ -105,12 +102,10 @@ export default class MapCard {
         //     }
         // ).setOrigin(1, 0);
 
-
         // =========================
         // Difficulty Select
         // =========================
         this.createDifficultySelect(width);
-
 
         // =========================
         // Add to container
@@ -122,7 +117,6 @@ export default class MapCard {
             //this.difficultyLabel,
             this.difficultySelect
         ]);
-
 
         // =========================
         // Click background
@@ -146,7 +140,6 @@ export default class MapCard {
             });
     }
 
-
     // ==================================================
     // Tạo dropdown độ khó
     // ==================================================
@@ -158,13 +151,11 @@ export default class MapCard {
         const x = width - selectWidth - 20;
         const y = 75;
 
-
         // Container của select
         this.difficultySelect = this.scene.add.container(
             x,
             y
         );
-
 
         // Background
         const background = this.scene.add.rectangle(
@@ -177,7 +168,6 @@ export default class MapCard {
             .setOrigin(0)
             .setStrokeStyle(1, 0x999999);
 
-
         // Text hiện tại
         this.difficultyText = this.scene.add.text(
             10,
@@ -188,7 +178,6 @@ export default class MapCard {
                 color: "#222222"
             }
         );
-
 
         // Mũi tên
         this.arrow = this.scene.add.text(
@@ -201,13 +190,11 @@ export default class MapCard {
             }
         );
 
-
         this.difficultySelect.add([
             background,
             this.difficultyText,
             this.arrow
         ]);
-
 
         // Click select
         background
@@ -220,11 +207,9 @@ export default class MapCard {
 
             });
 
-
         // Lưu reference
         this.difficultyBackground = background;
     }
-
 
     // ==================================================
     // Dropdown options
@@ -313,7 +298,6 @@ export default class MapCard {
         });
     }
 
-
     // ==================================================
     // Chọn độ khó
     // ==================================================
@@ -323,21 +307,17 @@ export default class MapCard {
             return;
         }
 
-
         this.currentDifficulty = difficulty;
-
 
         this.difficultyText.setText(
             this.difficulties[difficulty]
         );
-
 
         // Callback
         this.onDifficultyChange?.(
             difficulty
         );
     }
-
 
     // ==================================================
     // Đóng dropdown
@@ -353,7 +333,6 @@ export default class MapCard {
         this.difficultyDropdown = null;
     }
 
-
     // ==================================================
     // Locked
     // ==================================================
@@ -365,7 +344,6 @@ export default class MapCard {
 
     }
 
-
     // ==================================================
     // Visible
     // ==================================================
@@ -374,7 +352,6 @@ export default class MapCard {
         this.container.setVisible(value);
 
     }
-
 
     // ==================================================
     // Destroy

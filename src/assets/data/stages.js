@@ -1,19 +1,20 @@
 export const JUNGLE_STAGES = [
-    {
-        id: 1,
-        name: "Stage 1",
-        waves: [
-            {
-                monsters: [
-                    {formation: [["ore_monster","", "ore_monster"],],},
-                ],
-            },
-        ],
-    },
+    // {
+    //     id: 1,
+    //     name: "Stage 1",
+    //     waves: [
+    //         {
+    //             monsters: [
+    //                 {formation: [["ore_monster","", "ore_monster"],],},
+    //             ],
+    //         },
+    //     ],
+    // },
 
     {
         id: 2,
         name: "Stage 2",
+        tier: 1,
         waves: [
             {
                 monsters: [
@@ -26,6 +27,7 @@ export const JUNGLE_STAGES = [
     {
         id: 3,
         name: "Stage 3",
+        tier: 1,
         waves: [
             {
                 monsters: [

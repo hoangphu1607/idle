@@ -563,13 +563,16 @@ export default class HeroSelectPopup {
         this.arrangeSelectedHeroes();
     }
 
-    show(content, mapId = "jungle", mapName = "Jungle") {
+    show(content, mapId = "jungle", mapName = "Jungle", difficulty = "normal") {
 
         this.content = content || {};
         this.mapId = mapId;
         this.mapName = mapName;
         this.refreshHeroGrid();
-        this.difficulty = "normal";
+        const allowedDifficulties = ["easy", "normal", "hard", "hell"];
+        this.difficulty = allowedDifficulties.includes(String(difficulty).toLowerCase())
+            ? String(difficulty).toLowerCase()
+            : "normal";
         this.updateDifficultySelector();
 
         switch (this.content) {

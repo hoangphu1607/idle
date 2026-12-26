@@ -81,8 +81,10 @@ export default class MapScene extends BaseScene {
 
         this.heroSelectPopup = new HeroSelectPopup(this);
         this.mapCardsMeta = [];
+        this.mapDifficulties = {};
 
         maps.forEach((map, index) => {
+            this.mapDifficulties[map.id] = "easy";
             const cardX = 40;
             const cardY = 200 + index * 165;
             const cardWidth = this.scale.width - 80;
@@ -97,6 +99,10 @@ export default class MapScene extends BaseScene {
                 title: map.title,
                 subtitle: map.tier,
                 bg: map.bg,
+                difficulty: "easy",
+                onDifficultyChange: (difficulty) => {
+                    this.mapDifficulties[map.id] = difficulty;
+                },
                 onClick: () => {
                     const deployment = SaveManager.getDeployment(map.id);
                     if (deployment?.heroes?.length) {
@@ -120,7 +126,12 @@ export default class MapScene extends BaseScene {
                         return;
                     }
 
-                    this.heroSelectPopup.show(map.content, map.id, map.title);
+                    this.heroSelectPopup.show(
+                        map.content,
+                        map.id,
+                        map.title,
+                        this.mapDifficulties[map.id]
+                    );
                 }
             });
 

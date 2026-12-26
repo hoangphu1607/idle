@@ -14,7 +14,11 @@ export default class BattleScene extends BaseScene {
     init(data) {
         this.heroes = (data.heroes || []).map((hero) => SaveManager.getEffectiveHero(hero));
         this.content = data.content;
-        this.difficulty = data.difficulty || "normal";
+        const allowedDifficulties = ["easy", "normal", "hard", "hell"];
+        const requestedDifficulty = String(data.difficulty || "normal").toLowerCase();
+        this.difficulty = allowedDifficulties.includes(requestedDifficulty)
+            ? requestedDifficulty
+            : "normal";
         this.mapId = data.mapId || "jungle";
         this.mapName = data.mapName || this.mapId;
         if (data.heroes?.length) {

@@ -44,7 +44,6 @@ export default class Monster extends Unit {
             ])
         );
 
-
         // ==========================================
         // UNIT
         // ==========================================
@@ -53,7 +52,6 @@ export default class Monster extends Unit {
             ...data,
             ...finalStats
         });
-
 
         // ==========================================
         // TIER DATA
@@ -67,7 +65,6 @@ export default class Monster extends Unit {
 
         this.finalStats = finalStats;
 
-
         // ==========================================
         // DEFENSE
         // ==========================================
@@ -76,7 +73,6 @@ export default class Monster extends Unit {
 
         this.magic_resistance =
             finalStats.magic_resistance;
-
 
         // ==========================================
         // DROP ITEMS
@@ -88,7 +84,6 @@ export default class Monster extends Unit {
             this.type === "mob_gather" ? this.tier : null
         );
 
-
         // ==========================================
         // REWARDS
         // ==========================================
@@ -99,13 +94,11 @@ export default class Monster extends Unit {
         this.goldReward =
             overrides.gold ?? tierBaseStats.gold ?? 0;
 
-
         // ==========================================
         // TEAM
         // ==========================================
 
         this.team = "enemy";
-
 
         // ==========================================
         // SKILLS
@@ -117,7 +110,6 @@ export default class Monster extends Unit {
             )
             .filter((skill) => skill !== null);
     }
-
 
     Active_Skill_First(battle) {
 

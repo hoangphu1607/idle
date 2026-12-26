@@ -5,7 +5,6 @@ export const MONSTERS = [
         avatar: "monster_slime",
 
         role: "melee",
-        tier: 1,
 
         skills: [
             {
@@ -15,8 +14,6 @@ export const MONSTERS = [
             }
         ],
 
-        
-        
     },
 
     {
@@ -25,7 +22,6 @@ export const MONSTERS = [
         avatar: "monster_wolf",
 
         role: "melee",
-        tier: 1,
 
         skills: [
             {
@@ -35,8 +31,6 @@ export const MONSTERS = [
             }
         ],
 
-        
-        
     },
 
     {
@@ -45,7 +39,6 @@ export const MONSTERS = [
         avatar: "monster_orc",
 
         role: "tank",
-        tier: 1,
 
         skills: [
             {
@@ -61,10 +54,8 @@ export const MONSTERS = [
         id: "thief_dagger",
         name: "Thief (Dagger)",
         avatar: "monster_thief_dagger",
-
         role: "melee",
-        tier: 2,
-
+        
         skills: [
             {
                 id: "Thief_dagger_first_skill",
@@ -73,17 +64,13 @@ export const MONSTERS = [
             }
         ],
 
-        
-        
     },
     {
         id: "thief_bow",
         name: "Thief (Bow)",
         avatar: "monster_thief_bow",
-
         role: "ranged",
-        tier: 2,
-
+        
         skills: [
             {
                 id: "Thief_bow_first_skill",
@@ -92,17 +79,13 @@ export const MONSTERS = [
             }
         ],
 
-        
-        
     },
     {
         id: "thief_sword",
         name: "Thief (Sword)",
         avatar: "monster_thief_sword",
-
         role: "melee",
-        tier: 2,
-
+        
         skills: [
             {
                 id: "Thief_sword_first_skill",
@@ -110,18 +93,13 @@ export const MONSTERS = [
                 initialCooldown: 0.2
             }
         ],
-
-        
-        
     },
     {
         id: "thief_miner",
         name: "Thief (Miner)",
         avatar: "monster_thief_miner",
-
         role: "melee",
-        tier: 2,
-
+        
         skills: [
             {
                 id: "Thief_miner_first_skill",
@@ -130,17 +108,13 @@ export const MONSTERS = [
             }
         ],
 
-        
-        
     },
     {
         id: "thief_mage",
         name: "Thief (Mage)",
         avatar: "monster_thief_mage",
-
         role: "mage",
-        tier: 2,
-
+        
         skills: [
             {
                 id: "Thief_mage_first_skill",
@@ -149,11 +123,8 @@ export const MONSTERS = [
             }
         ],
 
-        
-        
     },
     
-
     //!--------------------Skeleton
     {
         id: "skeleton_sword",
@@ -161,7 +132,6 @@ export const MONSTERS = [
         avatar: "monster_skeleton_sword",
 
         role: "melee",
-        tier: 3,
 
         skills: [
             {
@@ -171,8 +141,6 @@ export const MONSTERS = [
             }
         ],
 
-        
-        
     },
     {
         id: "skeleton_bow",
@@ -180,7 +148,6 @@ export const MONSTERS = [
         avatar: "monster_skeleton_bow",
 
         role: "ranged",
-        tier: 3,
 
         skills: [
             {
@@ -190,8 +157,6 @@ export const MONSTERS = [
             }
         ],
 
-        
-        
     },
     {
         id: "skeleton_mage",
@@ -199,7 +164,6 @@ export const MONSTERS = [
         avatar: "monster_skeleton_mage",
 
         role: "mage",
-        tier: 3,
 
         skills: [
             {
@@ -209,8 +173,6 @@ export const MONSTERS = [
             }
         ],
 
-        
-        
     },
     {
         id: "skeleton_warlock",
@@ -218,7 +180,6 @@ export const MONSTERS = [
         avatar: "monster_skeleton_warlock",
 
         role: "mage",
-        tier: 3,
 
         skills: [
             {
@@ -228,8 +189,6 @@ export const MONSTERS = [
             }
         ],
 
-        
-        
     },
     {
         id: "skeleton_knight",
@@ -237,7 +196,6 @@ export const MONSTERS = [
         avatar: "monster_skeleton_knight",
 
         role: "tank",
-        tier: 3,
 
         skills: [
             {
@@ -247,8 +205,6 @@ export const MONSTERS = [
             }
         ],
 
-        
-        
     },  
     //!--------------------Mob Gather
     {
@@ -258,7 +214,6 @@ export const MONSTERS = [
         type:"mob_gather",
 
         role: "melee",
-        tier: 1,
 
         skills: [
             {
@@ -268,8 +223,6 @@ export const MONSTERS = [
             }
         ],
 
-        
-        
     },
 
     {
@@ -279,7 +232,6 @@ export const MONSTERS = [
         type:"mob_gather",
 
         role: "mage",
-        tier: 1,
 
         skills: [
             {
@@ -289,8 +241,6 @@ export const MONSTERS = [
             }
         ],
 
-        
-        
     },
     {
         id: "ore_monster",
@@ -299,7 +249,6 @@ export const MONSTERS = [
         type:"mob_gather",
 
         role: "mage",
-        tier: 1,
 
         skills: [
             {
@@ -309,7 +258,5 @@ export const MONSTERS = [
             }
         ],
 
-        
-        
     },
 ];

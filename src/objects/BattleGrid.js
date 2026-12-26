@@ -4,6 +4,13 @@ import Hero from "./Hero.js";
 import Monster from "./Monster.js";
 import UnitView from "./UnitView.js";
 import { MONSTERS } from "../assets/data/monsters.js";
+const MOB_TIERS_BY_DIFFICULTY = {
+    easy: [1, 2],
+    normal: [3, 4],
+    hard: [5, 6],
+    hell: [7, 8],
+};
+
 export default class BattleGrid {
     constructor(scene, x, y, cellSize = 30, rows = 5, cols = 9, rowGap = 10) {
         this.scene = scene;
@@ -207,9 +214,13 @@ export default class BattleGrid {
 
                 const row = position.row + formationRowIndex;
                 const col = position.col + formationColIndex;
+                const difficulty = String(this.scene.difficulty || "normal").toLowerCase();
+                const allowedTiers = MOB_TIERS_BY_DIFFICULTY[difficulty]
+                    || MOB_TIERS_BY_DIFFICULTY.normal;
+                const randomTier = Phaser.Utils.Array.GetRandom(allowedTiers);
                 const monster = new Monster(this.scene, {
                     ...monsterData,
-                    tier: spawnData.tier ?? monsterData.tier ?? 1,
+                    tier: randomTier,
                 });
 
                 monster.setPosition(row, col);
