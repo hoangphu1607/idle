@@ -711,8 +711,6 @@ export default class BattleScene extends BaseScene {
             .setInteractive({ useHandCursor: true });
     }
 
-
-
     findNearestTarget(grid, attacker) {
         const units = this.getAllUnits(grid);
 
@@ -942,6 +940,5 @@ export default class BattleScene extends BaseScene {
             this.container.add(exitMapBtn);
         }
     }
-
 
 }

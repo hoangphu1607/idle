@@ -3,6 +3,7 @@ import items, { getItemBackgroundKey, getItemLevelBackgroundKey, getItemRequired
 import ItemActionMenu from "../ui/ItemActionMenu.js";
 import Phaser from "phaser";
 import { HERO_SKILL_INFO, CLASS_LABELS, HERO_PASSIVE_INFO } from "../assets/data/heroSkills.js";
+import { HEROES } from "../assets/data/heroes.js";
 
 export default class HeroDetailPopup {
 
@@ -15,6 +16,8 @@ export default class HeroDetailPopup {
         this.inventoryItemViews = [];
         this.toastText = null;
         this.toastTimer = null;
+        this.skillCooldownViews = [];
+        this.scene.events.on("update", this.updateSkillCooldowns, this);
 
         this.container = scene.add.container(0, 0);
         this.container.setVisible(false);
@@ -23,7 +26,7 @@ export default class HeroDetailPopup {
         // Khởi tạo ItemActionMenu và gán cha là this.container
         this.itemMenu = new ItemActionMenu(scene, this.container);
 
-        this.activeTab = "inventory";
+        this.activeTab = "skill";
 
         this.panelWidth = scene.scale.width * 0.8;
         this.panelHeight = scene.scale.height * 0.8;
@@ -139,6 +142,7 @@ export default class HeroDetailPopup {
             this.passiveContainer,
             closeButton
         ]);
+        this.scrollZone.setVisible(false);
     }
 
     createTabs() {
@@ -149,8 +153,8 @@ export default class HeroDetailPopup {
         const y = this.cy - 217;
 
         const defs = [
-            { id: "inventory", label: "Inventory" },
             { id: "skill", label: "Skill" },
+            { id: "inventory", label: "Inventory" },
             { id: "passive", label: "Passive" }
         ];
 
@@ -175,7 +179,7 @@ export default class HeroDetailPopup {
             this.tabObjects.push(bg, label);
         });
 
-        this.setTab("inventory");
+        this.setTab("skill");
     }
 
     setTab(tabId) {
@@ -277,6 +281,7 @@ export default class HeroDetailPopup {
 
     renderSkills(hero) {
         this.skillContainer.removeAll(true);
+        this.skillCooldownViews = [];
 
         const startX = this.cx - 240;
         const startY = this.cy - 170;
@@ -307,8 +312,13 @@ export default class HeroDetailPopup {
             const iconFrame = this.scene.add.rectangle(startX + 10, y + 10, 76, 76, 0xffffff).setOrigin(0).setStrokeStyle(2, 0xe5c07b);
             const objects = [bg, iconFrame];
 
-            if (info.icon && this.scene.textures.exists(info.icon)) {
-                const icon = this.scene.add.image(startX + 48, y + 48, info.icon);
+            let icon = null;
+            const iconKey = info.icon
+                || skillData.projectileKey
+                || (this.scene.textures.exists(skillData.id) ? skillData.id : null);
+
+            if (iconKey && this.scene.textures.exists(iconKey)) {
+                icon = this.scene.add.image(startX + 48, y + 48, iconKey);
                 icon.setDisplaySize(64, 64);
                 objects.push(icon);
             }
@@ -318,7 +328,73 @@ export default class HeroDetailPopup {
             const description = this.scene.add.text(startX + 100, y + 38, info.description, { fontSize: "14px", color: "#333333", wordWrap: { width: rowWidth - 115 } });
 
             objects.push(name, cooldown, description);
+
+            if (icon) {
+                const cooldownOverlay = this.scene.add.rectangle(
+                    startX + 48,
+                    y + 48,
+                    64,
+                    64,
+                    0x000000,
+                    0.62
+                ).setOrigin(0.5).setVisible(false);
+                const cooldownText = this.scene.add.text(
+                    startX + 48,
+                    y + 48,
+                    "",
+                    {
+                        fontSize: "18px",
+                        color: "#ffffff",
+                        fontStyle: "bold",
+                        stroke: "#000000",
+                        strokeThickness: 3,
+                    }
+                ).setOrigin(0.5).setVisible(false);
+
+                objects.push(cooldownOverlay, cooldownText);
+                this.skillCooldownViews.push({
+                    skill: skillData,
+                    icon,
+                    overlay: cooldownOverlay,
+                    text: cooldownText,
+                });
+            }
+
             this.skillContainer.add(objects);
+        });
+
+        this.updateSkillCooldowns();
+    }
+
+    formatSkillCooldown(remainingSeconds) {
+        const seconds = Math.max(0, Math.ceil(remainingSeconds));
+
+        if (seconds > 60) {
+            return `${Math.floor(seconds / 60)}m`;
+        }
+
+        return seconds > 0 ? `${seconds}s` : "";
+    }
+
+    updateSkillCooldowns() {
+        if (!this.container?.visible || this.activeTab !== "skill") {
+            return;
+        }
+
+        const now = this.scene.time.now;
+
+        this.skillCooldownViews.forEach((view) => {
+            const nextAvailableTime = Number(view.skill?.nextAvailableTime);
+            const remainingSeconds = Number.isFinite(nextAvailableTime)
+                ? Math.max(0, (nextAvailableTime - now) / 1000)
+                : 0;
+            const isCoolingDown = remainingSeconds > 0;
+
+            view.icon.setTint(isCoolingDown ? 0x777777 : 0xffffff);
+            view.icon.setAlpha(isCoolingDown ? 0.55 : 1);
+            view.overlay.setVisible(isCoolingDown);
+            view.text.setVisible(isCoolingDown);
+            view.text.setText(isCoolingDown ? this.formatSkillCooldown(remainingSeconds) : "");
         });
     }
 
@@ -480,7 +556,7 @@ export default class HeroDetailPopup {
         this.renderEquipment(savedHero.equipment || {});
         this.renderSkills(hero);
         this.renderPassives(hero);
-        this.setTab("inventory");
+        this.setTab("skill");
 
         this.avatar.setTexture(hero.avatar);
         this.name.setText(hero.name || "Unknown");
@@ -503,6 +579,7 @@ export default class HeroDetailPopup {
         this.itemMenu.hideAll();
         this.hideToast();
         this.container.setVisible(false);
+        this.scrollZone.setVisible(false);
     }
 
     normalizeEquipmentType(value) {
@@ -644,7 +721,7 @@ export default class HeroDetailPopup {
                 y + slotSize - 12,
                 inventoryItem.tier ?? `Lv.${itemImage.level}`,
                 {
-                fontSize: "10px", color: "#ffffff", fontStyle: "bold", stroke: "#000000", strokeThickness: 3
+                    fontSize: "10px", color: "#ffffff", fontStyle: "bold", stroke: "#000000", strokeThickness: 3
                 }
             ).setOrigin(0, 1);
 

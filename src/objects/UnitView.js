@@ -48,7 +48,7 @@ export default class UnitView {
                     fontSize: "10px",
                     color: "#87ceeb"
                 }
-            );
+            ).setVisible(false);
         }
 
         // HP Background
@@ -95,7 +95,7 @@ export default class UnitView {
                 fontSize: "12px",
                 color: "#ffffff"
             }
-        );
+        ).setVisible(false);
 
         this.container.add([
             this.hpBg,
@@ -118,9 +118,7 @@ export default class UnitView {
         this.sprite.setInteractive({ useHandCursor: true });
 
         this.sprite.on("pointerup", () => {
-            const unitInfo = this.unit.team === "player"
-                ? SaveManager.getEffectiveHero(this.unit)
-                : this.unit;
+            const unitInfo = this.unit;
 
             if (this.scene.heroDetailPopup && typeof this.scene.heroDetailPopup.show === "function") {
                 this.scene.heroDetailPopup.show(unitInfo);
